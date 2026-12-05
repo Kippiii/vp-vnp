@@ -72,6 +72,45 @@ We attempt to create an exposition of this result.
 \section{Introduction}
 
 \section{Graph Tensors and Spectral Points}
+We will let $\FF$ be some field. \ian{Maybe later we will need to restrict it?}
+We will refer to the space of tensors by $\T \coloneq (\FF^N)^{\otimes k}$, where
+we will view $N$ as some very large number.
+We will sometimes lazily refer to a tensor $T \in \T$ in the computer scientist way
+as a function $T : [N]^k \rightarrow \FF$.
+We may also refer to a tensor in its polynomial form, which can be written as
+\[
+\sum_{i_1 = 1}^N \dots \sum_{i_k = 1}^N T(i_1, \ldots, i_k) \cdot x^{(1)}_{i_1} \dots x^{(k)}_{i_k}
+\]
+We will refer to the $k$ inputs (or we could view them as the variable sets) of $T$ as its \emph{modes}
+(AI seems to like the word slots, but we will use this notation).
+We will often abuse notation and sometimes not refer to the modes by elements of $[k]$ but by some other set
+of elements (especially elements of some Euclidean space).
+We will also often refer to the indices of a mode by some other set rather than $[N]$ without ever
+explicitely defining a bijection between the two.
+In fact, these sets will almost always be of size smaller than $N$, and we simply suppose that the
+tensor is set to zero for the other values.
+
+We will also often abuse notation in terms of the number of modes in a tensor.
+For instance, we may refer to a tensor with $k$ modes as a tensor with $k' > k$ modes.
+When we do this, one can simply imagine that we multiply the corresponding polynomial by some
+$x^{(k+1)}_0 \dots x^{(k')}_0$.
+
+We will now define several operations and relations on tensors.
+First, we will define the product of two tensors with the same number of modes by
+\[
+\left(\sum_{i_1, \ldots, i_k}\alpha_{i_1, \ldots, i_k} \cdot x^{(1)}_{i_1} \dots x^{(k)}_{i_k}\right)\left(\sum_{i_1, \ldots, i_k}\beta_{i_1, \ldots, i_k} \cdot x^{(1)}_{i_1} \dots x^{(k)}_{i_k}\right)
+= \sum_{i_1, \ldots, i_k}\sum_{j_1, \ldots, j_k} \alpha_{i_1, \ldots, i_k}\beta_{j_1, \ldots, j_k} \cdot x^{(1)}_{i_1, j_1} \dots x^{(k)}_{i_j, j_k}
+\]
+One should note the abuse of notation that is occuring here in terms of the size of each mode.
+We assume that the underlying space has a very large dimension of the modes, but each individual
+tensor only uses a much smaller part of it.
+Next, we say that $T \le T'$ if $T$ can be created from $T'$ by a linear change of variables.
+Finally, we define the one tensor $1 \in \T$ by $x^{(1)}_1 \dots x^{(k)}_1$.
+Notice that (up to isomorphism) $1 \otimes T = T \otimes 1 = T$.
+
+We begin this exposition by introducing the idea of graph tensors, which is very similar to the idea of
+tensor networks that are perhaps used in other expositions.
+This will give us a natural subclass of tensors that are defined using graphs.
 \begin{definition}
 Let $G = (V, E)$ be a undirected, weighted graph with weight function $w : E \rightarrow \ZZ^+$.
 We say that $\ell : E \rightarrow \ZZ^+$ is a valid labelling if $\ell(e) \le w(e)$ for every $e \in E$.
@@ -81,26 +120,31 @@ T_G \coloneq \sum_\ell \prod_{v \in V}x^{(v)}_{\ell\vert_{I(v)}},
 \]
 where $I(v)$ represents the set of incident edges of $v$ and $\ell\vert_{I(v)}$ represents $\ell$ restricted to $I(v)$.
 \end{definition}
+We may often abuse notation and refer to a graph $G$ and its graph tensor $T_G$ as the same object.
 
+We will now use the theory from Strassen's asymptotic spectra to define the concept of a spectral point.
+One should view a spectral point as a complexity measure on tensors, i.e., we view it as some ``nice'' function
+on tensors that acts as we would hope a complexity measure would.
 \begin{definition}
 We say a function $\varphi : \FF^{d_1} \otimes \dots \otimes \FF^{d_k} \rightarrow \RR_{\ge 0}$ is a \emph{spectral point} if
 \begin{itemize}
-	\item $\varphi(T_1 \oplus T_2) = \varphi(T_1) + \varphi(T_2)$,
+	\item $\varphi(T_1 + T_2) = \varphi(T_1) + \varphi(T_2)$,
 	\item $\varphi(T_1 \otimes T_2) = \varphi(T_1) \cdot \varphi(T_2)$,
 	\item if $T_1 \le T_2$, then $\varphi(T_1) \le \varphi(T_2)$, and
 	\item $\varphi(0) = 0$ and $\varphi(1) = 1$.
 \end{itemize}
 \end{definition}
+\iian{It would be good to go through flattening rank as an example}
 
+One of the key points in the new results is to view spectral points also as distance metrics.
 \begin{definition}
 Given a set $S$, we say a function $d : S \times S \rightarrow \RR_{\ge 0}$ is a \emph{metric} if
 $d(u, v) = d(v, u)$ for all $u, v \in S$ and $d(u, w) \le d(u, v) + d(v, w)$ for all $u, v, w \in S$.\ian{We do not require zero distance to mean same point}
 If we further have that $S \subseteq \RR^k$ for some $k$, we say that a metric is \emph{Euclidean} if
 $d(u, v) = \|u - v\|_2$.
 
-Consider some tensor space $\T \coloneq \FF^{d_1} \otimes \dots \otimes \FF^{d_{|S|}}$
-and imagine we have some natural bijection between $S$ and the modes of $\T$.
-Let $E_{uv}$ be the graph tensor defined from the graph with only one edge between $u$ and $v$
+Imagine we have some natural bijection between $S$ and the modes of $\T$.
+Let $E_{uv}$ be the graph tensor defined from the graph with only one edge between $u$ and $v$ with the weight $q$
 for every $u, v \in S$.
 Then, we say that a metric is \emph{Strassen}\ian{Taken from lecture} if there is a spectral point
 $\varphi : \T \rightarrow \RR_{\ge 0}$ such that, for every $u, v \in S$, we have that
@@ -110,9 +154,17 @@ $\varphi : \T \rightarrow \RR_{\ge 0}$ such that, for every $u, v \in S$, we hav
 \ian{I am cheating with what $q$ is right now. I should be careful with tensor dimensions.}
 \end{definition}
 
+Perhaps the most important part of the result is the following that was provided by AI.
 \begin{theorem}[OpenAI, Anthropic?]
 Every Euclidean metric is Strassen.
 \end{theorem}
+This seems to be the most difficult and most important part of the proof.
+While still interesting, the rest of the proof does not appear to do anything too crazy
+beyond using this theorem.
+Thus, if one would like to understand this result, they will likely need to understand this theorem.
+Currently, there does not seem to be any good exposition into this result, and it seems like this result
+will take some time to digest.
+For now, we will assume it and show how the rest of the proof goes.
 
 \section{A Lower Bound for the Matching Tensor}
 

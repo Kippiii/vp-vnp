@@ -1,0 +1,129 @@
+\PassOptionsToPackage{usenames,dvipsnames}{color}
+\documentclass[11pt,twoside,a4paper,notitlepage]{article}
+
+% Internationalization package
+\usepackage[english]{babel}
+
+% Fine-tuning of space and fonts
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{tgtermes}
+\usepackage[scale=.92]{tgheros}
+\usepackage{tgcursor}
+
+% Better justification
+\usepackage{microtype}
+
+% For adding comments
+\usepackage{comment}
+
+% For extra math fonts
+\usepackage{amsfonts, makecell}
+
+% Math commands
+\usepackage{amsmath, amssymb}
+\usepackage{mathtools}
+
+% For theorems
+\usepackage{amsthm}
+
+% Adding colors!
+\usepackage{color}
+
+% Algorithm pseudocode
+\usepackage[lined,ruled,linesnumbered,noend]{algorithm2e}
+\usepackage{algpseudocode}
+
+% Types of theorems
+\newtheorem{theorem}{Theorem}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{note}[theorem]{Note}
+\newtheorem{problem}[theorem]{Problem}
+
+% Macros
+\input{generic_macros.tex}
+\input{editing_macros.tex}
+\addeditor{ian}{ian}{green}
+
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\T}{\mathcal{T}}
+
+\begin{document}
+\vspace*{1cm}
+
+\createtitle{VP vs VNP}
+
+\addauthor{Ian Orzel}{University of Copenhagen}{Funded by Srikanth}
+
+\addabstract{
+A recent result posted by OpenAI and Anthropic claim to show that $VP \ne VNP$.
+We attempt to create an exposition of this result.
+}
+
+\section{Introduction}
+
+\section{Graph Tensors and Spectral Points}
+\begin{definition}
+Let $G = (V, E)$ be a undirected, weighted graph with weight function $w : E \rightarrow \ZZ^+$.
+We say that $\ell : E \rightarrow \ZZ^+$ is a valid labelling if $\ell(e) \le w(e)$ for every $e \in E$.
+Then, we define the \emph{graph tensor of $G$}, denoted $T_G$, to be defined by
+\[
+T_G \coloneq \sum_\ell \prod_{v \in V}x^{(v)}_{\ell\vert_{I(v)}},
+\]
+where $I(v)$ represents the set of incident edges of $v$ and $\ell\vert_{I(v)}$ represents $\ell$ restricted to $I(v)$.
+\end{definition}
+
+\begin{definition}
+We say a function $\varphi : \FF^{d_1} \otimes \dots \otimes \FF^{d_k} \rightarrow \RR_{\ge 0}$ is a \emph{spectral point} if
+\begin{itemize}
+	\item $\varphi(T_1 \oplus T_2) = \varphi(T_1) + \varphi(T_2)$,
+	\item $\varphi(T_1 \otimes T_2) = \varphi(T_1) \cdot \varphi(T_2)$,
+	\item if $T_1 \le T_2$, then $\varphi(T_1) \le \varphi(T_2)$, and
+	\item $\varphi(0) = 0$ and $\varphi(1) = 1$.
+\end{itemize}
+\end{definition}
+
+\begin{definition}
+Given a set $S$, we say a function $d : S \times S \rightarrow \RR_{\ge 0}$ is a \emph{metric} if
+$d(u, v) = d(v, u)$ for all $u, v \in S$ and $d(u, w) \le d(u, v) + d(v, w)$ for all $u, v, w \in S$.\ian{We do not require zero distance to mean same point}
+If we further have that $S \subseteq \RR^k$ for some $k$, we say that a metric is \emph{Euclidean} if
+$d(u, v) = \|u - v\|_2$.
+
+Consider some tensor space $\T \coloneq \FF^{d_1} \otimes \dots \otimes \FF^{d_{|S|}}$
+and imagine we have some natural bijection between $S$ and the modes of $\T$.
+Let $E_{uv}$ be the graph tensor defined from the graph with only one edge between $u$ and $v$
+for every $u, v \in S$.
+Then, we say that a metric is \emph{Strassen}\ian{Taken from lecture} if there is a spectral point
+$\varphi : \T \rightarrow \RR_{\ge 0}$ such that, for every $u, v \in S$, we have that
+\[
+\varphi(E_{uv}) = q^{d(u, v)}.
+\]
+\ian{I am cheating with what $q$ is right now. I should be careful with tensor dimensions.}
+\end{definition}
+
+\begin{theorem}[OpenAI, Anthropic?]
+Every Euclidean metric is Strassen.
+\end{theorem}
+
+\section{A Lower Bound for the Matching Tensor}
+
+\section{Algebraic Complexity}
+
+\section{VP $\subsetneq$ VNP}
+
+\section{VBP $\subsetneq$ VP}
+
+\section{VF $\subsetneq$ VBP}
+
+\bibliographystyle{alpha}
+
+\end{document}

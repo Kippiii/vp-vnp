@@ -1,0 +1,16 @@
+\usepackage[textwidth=2.5cm]{todonotes}
+\newcommand{\mnote}[3]{\todo[color=#3!40,size=\footnotesize]{\textbf{#2:} #1}}
+\newcommand{\inote}[3]{\todo[color=#3!40,inline]{\textbf{#2:} #1}}
+
+% Creates commands so that authors can leave comments
+\newcommand{\addeditor}[3]{
+    \expandafter\newcommand\csname #1\endcsname[1]{
+	    \mnote{##1}{#2}{#3}
+    }
+    \expandafter\newcommand\csname i#1\endcsname[1]{
+	    \inote{##1}{#2}{#3}
+    }
+}
+
+% Use command \addeditor{initals}{name}{color}
+% Adds command \[initials]comment for large comment and \i[initials]comment for inline comments

@@ -57,6 +57,8 @@
 \newcommand{\RR}{\mathbb{R}}
 \newcommand{\T}{\mathcal{T}}
 
+\newcommand{\rank}{\operatorname{rank}}
+
 \begin{document}
 \vspace*{1cm}
 
@@ -167,6 +169,102 @@ will take some time to digest.
 For now, we will assume it and show how the rest of the proof goes.
 
 \section{A Lower Bound for the Matching Tensor}
+\begin{definition}
+Consider a tensor $T \in \T$ and $C \subseteq [k]$ a subset of its modes.
+We define the \emph{cut rank}\ian{I've picked this name based on AI. A better name?}
+of $T$ with respect to $C$, denoted $\rank_C(T)$ to be the smallest $m$ such that we can write
+\[
+T = \sum_{i=1}^mT_i \otimes G_i,
+\]
+where each $T_i$ is only defined over the modes in $C$ and each $G_i$ is only defined over the modes outside of $C$.
+\iian{Note the large abuse of notation happening here.}
+\end{definition}
+
+For every $k$, we will define $M_k$ to be a matching with $k$ edges, each labelled with $q$, for some $q$.
+We name the vertices on one side of the matching $u_1, \ldots, u_k$ and the vertices on the other side of
+the matching $v_1, \ldots, v_k$.
+Notice that the corresponding graph tensor is the product of inner product polynomials.
+
+This section will focus on proving the following theorem.
+\begin{theorem}
+Define $C \coloneq \{u_1, \ldots, u_k\}$.
+Then, we have that $\rank_C(M_k) \ge q^{\Omega(\sqrt{k})}$.
+\end{theorem}
+
+\iian{No proof environment for now. Let us just write down the idea of the proof.}
+To begin with, we will write
+\[
+M_k = \sum_{i = 1}^mT_i \otimes G_i
+\]
+to be a decomposition so that $m \ge \rank_C(M_k)$.
+
+The first clevel choice in this proof is to design a graph $G$ so that $\sum_{i=1}^mT_i \otimes G_i \le G$ and then focus our study of $G$.
+We will eventually choose a spectral point to be our measure of interest, and by the properties of spectral points,
+it will be enough to upper bound its value for $G$ rather than the whole sum.
+We will define $G$ to be a graph tensor of the following graph:
+\begin{itemize}
+	\item We introduce two new modes $O$ and $z$,
+	\item For every $i \in [k]$, we add an edge between $u_i$ and $z$ with weight $q$,
+	\item For every $i \in [k]$, we add an edge between $v_i$ and $O$ with weight $q$, and
+	\item We add an edge between $O$ and $z$ with weight $m$.
+\end{itemize}
+For now, we say that it is a simple exercise to show that $\sum_{i=1}^mT_i \otimes G_i \le G$.
+\iian{I am currently leaving out all intuition for this construction, which mostly appears when you consider how to show
+this $\le$ relation. It will be a good idea to write out how a star can be reduced to anything and how we cleverly
+use the edge between $z$ and $m$ to represent the sum.}
+
+We will now embed these points into the Euclidean space $\RR^k$.
+This is done because this embedding will naturally lead to a spectral point by \ian{ref to theorem}.
+We do the following embedding:
+\begin{itemize}
+	\item For every $i \in [k]$, embed $u_i$ as $e_i$ (the vector all zero except being one at position $i$),
+	\item For every $i \in [k]$, embed $v_i$ as $-e_i$,
+	\item Embed $O$ at the origin, and
+	\item We will embed $z$ later when it becomes clear what it should be.
+\end{itemize}
+Now, we let $\varphi$ be a spectral point that corresponds to the distance measure between these finite set of points.
+First, we begin by simply noticing that
+\[
+\varphi(M_k) = \varphi\left(\bigotimes_{i=1}^k E_{u_i,v_i}\right) = \prod_{i=1}^k\varphi(E_{u_i, v_i}) = \prod_{i=1}^kq^{\|e_i + e_i\|_2} = q^{2k},
+\]
+where $E_{u_i, v_i}$ is the graph containing only an edge between $u_i$ and $v_i$.
+\iian{I need to add intuition that tensor product corresponds to graph addition}
+On the other hand, we notice that
+\[
+\varphi(G) = \left(\prod_{i=1}^kq^{\|z - e_i\|}\right)\left(\prod_{i=1}^kq^{\|O + e_i\|}\right)m^{\|z - O\|} = q^{k + \sum_{i=1}^k\|z - e_i\|}\cdot m^\|z\|.
+\]
+Thus, our goal is to choose a value of $z$ that will make $\varphi(G)$ ``much'' smaller than $\varphi(M_k)$.
+
+A first intuition might be to set $z$ to minimize the value of $\sum_{i=1}^k\|z - e_i\|$.
+This choice would be to set $z$ to be the midpoint between all $e_i$'s, which would make it located at $(1/k, \ldots, 1/k)$.
+Let us first see what happens at this point.
+Notice that, for $i \in [k]$,
+\[
+\|z - e_i\| = \sqrt{z_1^2 + \dots + (z_i - 1)^2 + \dots z_n^2} = \sqrt{\|z\|^2 - 2z_i + 1} \le \frac{1}{2}\|z\|^2 - z_i + 1.
+\]
+This means that
+\[
+\sum_{i=1}^k\|z - e_i\| \le k + \frac{k}{2}\|z\|^2 - \sum_{i=1}^kz_i = k + \frac{k}{2}\cdot (1/\sqrt{k})^2 - 1 = k - \frac{1}{2}.
+\]
+Thus, we conclude that
+\[
+\varphi(G) \le q^{2k - 1/2}\cdot m^{1/\sqrt{k}}.
+\]
+\iian{I guess this does work optimally! I did not think it would initially. Should rewrite from idea that this is the right strat.}
+
+Now, to conclude the proof, we know that $\varphi(M_k) \le \varphi(G)$, so
+\[
+q^{2k} \le q^{2k - 1/2} \cdot m^{1/\sqrt{k}}.
+\]
+Thus,
+\[
+q^{1/2} \le m^{1/\sqrt{k}}.
+\]
+Finally, we conclude that
+\[
+m \ge q^{\frac{1}{2}\sqrt{k}}.
+\]
+
 
 \section{Algebraic Complexity}
 

@@ -107,7 +107,7 @@ First, we will define the product of two tensors with the same number of modes b
 One should note the abuse of notation that is occuring here in terms of the size of each mode.
 We assume that the underlying space has a very large dimension of the modes, but each individual
 tensor only uses a much smaller part of it.
-Next, we say that $T \le T'$ if $T$ can be created from $T'$ by a linear change of variables.
+Next, we say that $T \le T'$ if $T$ can be created from $T'$ by a linear change of variables respecting variable classes.
 Finally, we define the one tensor $1 \in \T$ by $x^{(1)}_1 \dots x^{(k)}_1$.
 Notice that (up to isomorphism) $1 \otimes T = T \otimes 1 = T$.
 
@@ -125,13 +125,29 @@ where $I(v)$ represents the set of incident edges of $v$ and $\ell\vert_{I(v)}$ 
 \end{definition}
 We may often abuse notation and refer to a graph $G$ and its graph tensor $T_G$ as the same object.
 
+We list some interesting facts about these graph tensors that will be useful to know.
+\begin{proposition}
+Let $G_1$ and $G_2$ be two graphs with the same vertex set and disjoint edge sets.
+We will write $G_1 + G_2$ to be the graph representing the union of their edge sets.
+Then, we have that
+\[
+T_{G_1 + G_2} = T_{G_1} \otimes T_{G_2}.
+\]
+\end{proposition}
+\begin{proposition}
+Let $G$ be an arbitrary graph over the vertices $u_1, \ldots, u_n$.
+We will introduce a new vertex $z$ and let $S_z$ be the star graph around $z$, meaning that, for every $i \in [n]$,
+we add an edge between $z$ and $u_i$ with weight $\sum_{v \in I(u_i)}w(v, u_i)$.
+Then, we have that $G \le S_z$.
+\end{proposition}
+
 We will now use the theory from Strassen's asymptotic spectra to define the concept of a spectral point.
 One should view a spectral point as a complexity measure on tensors, i.e., we view it as some ``nice'' function
 on tensors that acts as we would hope a complexity measure would.
 \begin{definition}
 We say a function $\varphi : \FF^{d_1} \otimes \dots \otimes \FF^{d_k} \rightarrow \RR_{\ge 0}$ is a \emph{spectral point} if
 \begin{itemize}
-	\item $\varphi(T_1 + T_2) = \varphi(T_1) + \varphi(T_2)$,
+	\item $\varphi(T_1 \oplus T_2) = \varphi(T_1) + \varphi(T_2)$,
 	\item $\varphi(T_1 \otimes T_2) = \varphi(T_1) \cdot \varphi(T_2)$,
 	\item if $T_1 \le T_2$, then $\varphi(T_1) \le \varphi(T_2)$, and
 	\item $\varphi(0) = 0$ and $\varphi(1) = 1$.
@@ -150,9 +166,9 @@ Imagine we have some natural bijection between $S$ and the modes of $\T$.
 Let $E_{uv}$ be the graph tensor defined from the graph with only one edge between $u$ and $v$ with the weight $q$
 for every $u, v \in S$.
 Then, we say that a metric is \emph{Strassen}\ian{Taken from lecture} if there is a spectral point
-$\varphi : \T \rightarrow \RR_{\ge 0}$ such that, for every $u, v \in S$, we have that
+$\varphi : \T \rightarrow \RR_{\ge 0}$ and constant $c$ such that, for every $u, v \in S$, we have that
 \[
-\varphi(E_{uv}) = q^{d(u, v)}.
+\varphi(E_{uv}) = q^{c \cdot d(u, v)}.
 \]
 \ian{I am cheating with what $q$ is right now. I should be careful with tensor dimensions.}
 \end{definition}
@@ -294,7 +310,7 @@ To recap, we will embed the modes in the plane using the following:
 	\item For $i \in [k]$, we will embed $u_i$ as $e_i$,
 	\item For $i \in [k]$, we will embed $v_i$ as $-e_i$,
 	\item We will embed $O$ as the origin,
-	\item For each $C \in \C$, we will embed $z_C$ as the mid-point of all $u \in C$.
+	\item For each $C \in \C$, we will embed $z_C$ as the mid-point of all $u \in C$.\ian{This actually needs to be scaled in terms of b}
 \end{itemize}
 
 Now, we will create a seperate graph tensor for each $C \in \C$, which we will call $G_C$.
@@ -305,7 +321,7 @@ We define $G_C$ as follows:
 	\item Add an edge between $z_C$ and $O$ with weight $m$,
 	\item Do nothing with the other $z_{C'}$ nodes.
 \end{itemize}
-The key observation one should make is that $M_k \le \sum_{C \in \C}G_C$. \ian{Exercise for now}
+The key observation one should make is that $M_k \le \sum_{C \in \C}G_C$. \ian{This is actually not quite true. It needs to be for each piece rather than the whole sum.}
 
 Now, let $\varphi$ represent the spectral point corresponding to the Euclidean space we defined.
 We begin by considering some $G_C$.
@@ -363,7 +379,7 @@ G = \sum_{\varphi : E \rightarrow [q]}\prod_{v \in V}x^{(v)}_{\varphi\vert_{I(v)
 For each edge $e \in E$ and $i \in [0, \lg{q}]$, we introduce a new variable $y^{(e)}_i$.
 We then define the new polynomial $F$ by
 \[
-\prod_{v \in V}\left(\sum_{I(v) \rightarrow [q]}\left(\prod_{e \in I(v)}\prod_{i=0}^{\lg{q}} (y^{(e)}_i)^{\psi_i(\varphi(e))}\right) \cdot x^{(v)}_\varphi\right),
+	\prod_{v \in V}\left(\sum_{I(v) \rightarrow [q]}\left(\prod_{e \in I(v)}\prod_{i=0}^{\lg{q}} (y^{(e)}_i)^{\psi_i(\varphi(e))}(1 - y^{(e)}_i)^{1 - \psi_i(\varphi(e))}\right) \cdot x^{(v)}_\varphi\right),
 \]
 where $\psi_i(c)$ is an indicated function that checks if the $i$th bit of $c$ is one.
 First, we should observe that $F$ can be computed by a formula of size $O(\lg{q} \cdot \deg(G) \cdot q^{\deg(G)})$,
@@ -404,7 +420,7 @@ Hence, every column contains a blue vertex and a red vertex, meaning that there 
 \end{proof}
 
 \begin{theorem}
-Let $G_r$ be the graph tensor corresponding to an $r \times r$ grid with edges labelled with $r^2$.
+	Let $G_n$ be the graph tensor corresponding to an $r \times r$ grid with edges labelled with $n$, where $r = (\lg{n})^{1/10}$.
 Then, we have that $G_r$ is in VNP but not in VP.
 \end{theorem}
 \begin{proof}
@@ -412,7 +428,7 @@ Then, we have that $G_r$ is in VNP but not in VP.
 
 We then conclude that
 \[
-	2^{r^2} \cdot s \cdot r^4 \ge \frac{q^{\sqrt{r/3}/4}}{4^{r^2/3\sqrt{r/3}}}.
+	2^{r^2} \cdot s \cdot r^4 \ge \frac{n^{\sqrt{r/3}/4}}{4^{r^2/3\sqrt{r/3}}}.
 \]
 This gives a superpolynomial lower bound for $s$.
 \end{proof}

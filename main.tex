@@ -377,6 +377,46 @@ We then note that, by our construction, $\deg(G)$ is a constant and $q$ is a pol
 We thus conclude that $G$ is in VNP.
 \end{proof}
 
+\begin{lemma}
+Let $T \in \T$ be a tensor of degree $d$ that is compute by a general circuit of size $s$.
+Then we can write $T$ as
+\[
+T = \sum_{i = 1}^mP_i \cdot Q_i,
+\]
+where each $P_i, Q_i$ are tensors, each $P_i$ has at least $d/3$ modes and at most $2d/3$ modes, and $m \le O(s \cdot 2^d \cdot d^2)$.
+\end{lemma}
+\begin{proof}
+We begin by homogenizing the circuit $T$ so that we get a homogeneous circuit of size $O(s \cdot d^2)$.
+\iian{Write out this proof later}
+\end{proof}
+
+\begin{lemma}
+Let $G_r$ be an $r \times r$ grid and and consider some red/blue coloring of the vertices such that the number of red vertices is between $r^2/3$ and $2r^2/3$.
+Then, there are at least $r/3$ edges that touch both a red vertex and a blue vertex.
+\end{lemma}
+\begin{proof}
+First, suppose that there are at least $r/3$ rows in the grid that contain both a blue vertex and a red vertex.
+Then, we have that each of these rows must have some red/blue edge, so there are at least $r/3$ red/blue edges.
+Otherwise, there are at least $2r/3 + 1$ rows of the same color.
+These contain at least $2r^2/3 + r$ vertices together.
+Thus, all these vertices cannot be the same color, so there must be a row of all blue vertices and a row of all red vertices.
+Hence, every column contains a blue vertex and a red vertex, meaning that there are at least $r$ red/blue edges.
+\end{proof}
+
+\begin{theorem}
+Let $G_r$ be the graph tensor corresponding to an $r \times r$ grid with edges labelled with $r^2$.
+Then, we have that $G_r$ is in VNP but not in VP.
+\end{theorem}
+\begin{proof}
+\iian{The proof here is mostly just following the other lemmas. I do not yet feel like writing it}
+
+We then conclude that
+\[
+	2^{r^2} \cdot s \cdot r^4 \ge \frac{q^{\sqrt{r/3}/4}}{4^{r^2/3\sqrt{r/3}}}.
+\]
+This gives a superpolynomial lower bound for $s$.
+\end{proof}
+
 \section{VBP $\subsetneq$ VP}
 
 \section{VF $\subsetneq$ VBP}

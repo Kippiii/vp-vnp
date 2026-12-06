@@ -56,6 +56,7 @@
 \newcommand{\FF}{\mathbb{F}}
 \newcommand{\RR}{\mathbb{R}}
 \newcommand{\T}{\mathcal{T}}
+\newcommand{\C}{\mathcal{C}}
 
 \newcommand{\rank}{\operatorname{rank}}
 
@@ -265,10 +266,116 @@ Finally, we conclude that
 m \ge q^{\frac{1}{2}\sqrt{k}}.
 \]
 
+\subsection{General Cut Rank}
+\iian{The previous one is not enough. Let us prove the full generality we need.}
+\begin{theorem}
+Suppose we can write
+\[
+M_k = \sum_{i=1}^m P_i \cdot Q_i,
+\]
+where, for each $i$,
+\begin{itemize}
+	\item The set of modes used by $P_i$ and $Q_i$ are disjoint,
+	\item The number of modes used by $P_i$ is between $a$ and $c$,
+	\item The number of $j$ such that $u_j$ and $v_j$ do not both appear in $P_i$ or $Q_i$ is lower bounded by $b$.
+\end{itemize}
+Then, we have that
+\[
+m \ge \frac{q^{a\sqrt{b}/2c}}{4^{ak/\sqrt{b}}}.
+\]
+\end{theorem}
+\iian{This theorem statement sucks and is hard to parse. I should work on trying to make it nicer.}
+\iian{No proof environment for now. Just gonna try to write the high-level overview of the proof.}
+Let $\C$ be the set of all cuts that appear as the set of modes of some $P_i$.
+Notice that $|\C| \le 4^k$.
+We will proceed similar to previous, but we will this time add a mode $z_C$ for each $C \in \C$.
+To recap, we will embed the modes in the plane using the following:
+\begin{itemize}
+	\item For $i \in [k]$, we will embed $u_i$ as $e_i$,
+	\item For $i \in [k]$, we will embed $v_i$ as $-e_i$,
+	\item We will embed $O$ as the origin,
+	\item For each $C \in \C$, we will embed $z_C$ as the mid-point of all $u \in C$.
+\end{itemize}
+
+Now, we will create a seperate graph tensor for each $C \in \C$, which we will call $G_C$.
+We define $G_C$ as follows:
+\begin{itemize}
+	\item For each $u \in C$, add an edge between $u$ and $z_C$ with weight $q$,
+	\item For each $n \notin C$, add an edge between $u$ and $O$ with weight $q$,
+	\item Add an edge between $z_C$ and $O$ with weight $m$,
+	\item Do nothing with the other $z_{C'}$ nodes.
+\end{itemize}
+The key observation one should make is that $M_k \le \sum_{C \in \C}G_C$. \ian{Exercise for now}
+
+Now, let $\varphi$ represent the spectral point corresponding to the Euclidean space we defined.
+We begin by considering some $G_C$.
+We should first observe that
+\[
+\varphi(G_C) \le q^{\sum_{u \in C}\|z_C - u\|} \cdot q^{\sum_{u \notin C}\|O - u\|} \cdot m^{\|z_C - O\|}
+\le q^{2k - |C|} \cdot q^{\sum_{u \in C}\|z_C - u\|} \cdot m^{\|z_C\|}.
+\]
+It is a simple calculation to notice that $\|z_C\| = \frac{\sqrt{b}}{|C|}$.
+Consider some $u \in C$ such that $-u \notin C$. we write $u = \alpha \cdot e_i$. Then, observe that
+\[
+\|z_C - u\| = \sqrt{z_1^2 + \dots + \left(\frac{\alpha}{|C|} - \alpha\right)^2 + \dots z_k^2} = \sqrt{\|z_C\|^2 - \frac{2}{|C|} + 1} \le 1 + \frac{1}{2}\|z_C\|^2 - \frac{1}{|C|}.
+\]
+On the other hand, if $u \in C$ and $-u \in C$, then we have that
+\[
+\|z_C - u\| = \sqrt{z_1^2 + \dots + 1 + \dots + z_k^2} = \sqrt{\|z_C\|^2 + 1} \le 1 + \frac{1}{2}\|z_C\|^2.
+\]
+Thus, we can calculate that
+\[
+\sum_{u \in C}\|z_C - u\| \le \frac{|C|}{2} \cdot \frac{b}{|C|^2} + |C| - \frac{b}{|C|} = |C| - \frac{b}{2|C|}.
+\]
+Hence, we know that
+\[
+\varphi(G_C) \le q^{2k - b/2|C|} \cdot m^{\sqrt{b}/|C|} \le q^{2k - b/2c} \cdot m^{\sqrt{b}/a}.
+\]
+
+Now, we can conclude that
+\[
+\varphi(\sum_{C \in \C}G_C) \le 4^k \cdot q^{2k - b/2c} \cdot m^{\sqrt{b}/a}.
+\]
+Now, we know the inequality
+\[
+q^{2k} = \varphi(M_k) \le \varphi(\sum_{C \in \C}G_C) \le ...
+\]
+Thus, we have that
+\[
+m \ge \frac{q^{a\sqrt{b}/2c}}{4^{ak/\sqrt{b}}}.
+\]
+
 
 \section{Algebraic Complexity}
 
 \section{VP $\subsetneq$ VNP}
+\begin{lemma}
+Let $(G_n)$ be a family of weighted graphs whose maximum degree is upper bounded by a constant and whose maximum weight is upper bounded by a polynomial in $n$.
+Then, the polynomial family corresponding to the graph tensors can be computed in VNP.
+\end{lemma}
+\begin{proof}
+Consider a weighted graph $G$ with maximum weight $q$.
+Without loss of generality, assume that all edges are labelled with $q$.
+Recall that the corresponding graph tensor is represented by
+\[
+G = \sum_{\varphi : E \rightarrow [q]}\prod_{v \in V}x^{(v)}_{\varphi\vert_{I(v)}}.
+\]
+For each edge $e \in E$ and $i \in [0, \lg{q}]$, we introduce a new variable $y^{(e)}_i$.
+We then define the new polynomial $F$ by
+\[
+\prod_{v \in V}\left(\sum_{I(v) \rightarrow [q]}\left(\prod_{e \in I(v)}\prod_{i=0}^{\lg{q}} (y^{(e)}_i)^{\psi_i(\varphi(e))}\right) \cdot x^{(v)}_\varphi\right),
+\]
+where $\psi_i(c)$ is an indicated function that checks if the $i$th bit of $c$ is one.
+First, we should observe that $F$ can be computed by a formula of size $O(\lg{q} \cdot \deg(G) \cdot q^{\deg(G)})$,
+where $\deg(G)$ is the maximum vertex degree of the graph $G$.
+Next, we should observe that
+\[
+G = \sum_{y^{(e)}_i \in \{0, 1\}} F(y^{(e)}_i),
+\]
+where the sum goes over all ways to set the $y$ variables to zero/one values.
+We then note that, by our construction, $\deg(G)$ is a constant and $q$ is a polynomial in $n$.
+We thus conclude that $G$ is in VNP.
+\end{proof}
 
 \section{VBP $\subsetneq$ VP}
 

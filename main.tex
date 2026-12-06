@@ -137,7 +137,7 @@ T_{G_1 + G_2} = T_{G_1} \otimes T_{G_2}.
 \begin{proposition}
 Let $G$ be an arbitrary graph over the vertices $u_1, \ldots, u_n$.
 We will introduce a new vertex $z$ and let $S_z$ be the star graph around $z$, meaning that, for every $i \in [n]$,
-we add an edge between $z$ and $u_i$ with weight $\sum_{v \in I(u_i)}w(v, u_i)$.
+we add an edge between $z$ and $u_i$ with weight $\prod_{v \in I(u_i)}w(v, u_i)$.
 Then, we have that $G \le S_z$.
 \end{proposition}
 
@@ -186,171 +186,130 @@ will take some time to digest.
 For now, we will assume it and show how the rest of the proof goes.
 
 \section{A Lower Bound for the Matching Tensor}
-\begin{definition}
-Consider a tensor $T \in \T$ and $C \subseteq [k]$ a subset of its modes.
-We define the \emph{cut rank}\ian{I've picked this name based on AI. A better name?}
-of $T$ with respect to $C$, denoted $\rank_C(T)$ to be the smallest $m$ such that we can write
-\[
-T = \sum_{i=1}^mT_i \otimes G_i,
-\]
-where each $T_i$ is only defined over the modes in $C$ and each $G_i$ is only defined over the modes outside of $C$.
-\iian{Note the large abuse of notation happening here.}
-\end{definition}
-
 For every $k$, we will define $M_k$ to be a matching with $k$ edges, each labelled with $q$, for some $q$.
 We name the vertices on one side of the matching $u_1, \ldots, u_k$ and the vertices on the other side of
 the matching $v_1, \ldots, v_k$.
 Notice that the corresponding graph tensor is the product of inner product polynomials.
 
+In this section, we will focus on lower bounding a seemingly very contribed rank measure for the matching tensor.
+This rank measure will be largely based on cuts of our matching, which means partitions of the vertices into two sets.
+Specifically, we will study what we will refer to as $b$-cuts, which are cuts, where there are at least $b$ edges
+across the cut.
+Further, we will study cuts only of certain sizes, so we assume that one side of the cut has size between $\ell$ and $r$.
+In fact, we will often use $N$ to denote the number of possible cuts that will be considered.
+Now, given a valid cut, the rank-one objects defined by our rank measure are given by $P_i \cdot Q_i$, where $P_i$ is a
+tensor defined over the modes of one side of the cut and $Q_i$ is a tensor defined by the other modes.
+Thus, we define the rank (let use call this \emph{$b$-cut rank}\ian{Better name?}) to be the smallest $m$ such that
+we can represent the tensor by the sum of $m$ of these rank one tensors.
+
 This section will focus on proving the following theorem.
 \begin{theorem}
-Define $C \coloneq \{u_1, \ldots, u_k\}$.
-Then, we have that $\rank_C(M_k) \ge q^{\Omega(\sqrt{k})}$.
+We have that the $b$-cut rank of $M_k$ is lower bounded by
+\[
+	\frac{q^{a\sqrt{b}/2c}}{N^{a/\sqrt{b}}}.
+\]
 \end{theorem}
 
 \iian{No proof environment for now. Let us just write down the idea of the proof.}
-To begin with, we will write
+Let us begin by defining $\C$ to be the set of all cuts that satisfy the criteria given above.
+Let $m$ be the $b$-cut rank of $M_k$.
+Let us first decompose $M_k$ into
 \[
-M_k = \sum_{i = 1}^mT_i \otimes G_i
+M_k \sum_{C \in \C} T_C,
 \]
-to be a decomposition so that $m \ge \rank_C(M_k)$.
+where we can write
+\[
+T_C = \sum_{i=1}^m P_{C,i} \cdot Q_{C, i},
+\]
+where each $P_{C, i}, Q_{C, i}$ respects the given cut $C$.
 
-The first clevel choice in this proof is to design a graph $G$ so that $\sum_{i=1}^mT_i \otimes G_i \le G$ and then focus our study of $G$.
-We will eventually choose a spectral point to be our measure of interest, and by the properties of spectral points,
-it will be enough to upper bound its value for $G$ rather than the whole sum.
-We will define $G$ to be a graph tensor of the following graph:
+To begin with, we will convert each $T_C$ into a ''harder`` graph tensor in the natural way.
+Recall from \ian{ref} that any arbitrary tensor can be simulated by introducing an extra vertex and turning it into a star.
+Thus, it seems natural to write simulate each $P_{C, i}$ and $Q_{C, i}$ as stars.
+To do this, we introduce two vertices (or modes), which we will refer to as $z_C$ and $O$ (note here that there will be one $O$
+for every cut but each cut gets a different $z$.
+Now, we could naturally try to simulate this products by creating a star rooted at $z_C$ connected to every vertex in $C$ and another
+star rooted at $O$ connected to every vertex not in $C$.
+This would be enough to simulate one product $P_{C, i} \cdot Q_{C, i}$.
+Of course, we would like to simulate every product simultaneously.
+To do this, we introduce the clever trick of adding an edge between $O$ and $z_C$ with weight $m$.
+
+To be rigorous, we design the graph $G_C$ by:
 \begin{itemize}
-	\item We introduce two new modes $O$ and $z$,
-	\item For every $i \in [k]$, we add an edge between $u_i$ and $z$ with weight $q$,
-	\item For every $i \in [k]$, we add an edge between $v_i$ and $O$ with weight $q$, and
-	\item We add an edge between $O$ and $z$ with weight $m$.
+	\item For every $u \in C$, add an edge between $z_C$ and $u$ with weight $q$,
+	\item For every $u \notin C$, add an edge between $O$ and $u$ with weight $q$, and
+	\item Add an edge between $O$ and $z_C$ with weight $m$.
 \end{itemize}
-For now, we say that it is a simple exercise to show that $\sum_{i=1}^mT_i \otimes G_i \le G$.
-\iian{I am currently leaving out all intuition for this construction, which mostly appears when you consider how to show
-this $\le$ relation. It will be a good idea to write out how a star can be reduced to anything and how we cleverly
-use the edge between $z$ and $m$ to represent the sum.}
+We should observe that $T_C \le G_C$.
+\iian{Skipping showing this for now}
 
-We will now embed these points into the Euclidean space $\RR^k$.
-This is done because this embedding will naturally lead to a spectral point by \ian{ref to theorem}.
-We do the following embedding:
+We would now like to get a spectral point that we will use to get our lower bound.
+To get such a spectral point, we will need to embed all of our modes into Euclidean space.
+We will embed it into $\RR^k$ space.
+Here is the embedding we will use:
 \begin{itemize}
 	\item For every $i \in [k]$, embed $u_i$ as $e_i$ (the vector all zero except being one at position $i$),
 	\item For every $i \in [k]$, embed $v_i$ as $-e_i$,
 	\item Embed $O$ at the origin, and
-	\item We will embed $z$ later when it becomes clear what it should be.
+	\item We will not embed all of the $z_C$'s for now, we will explain how to embed them later.
 \end{itemize}
-Now, we let $\varphi$ be a spectral point that corresponds to the distance measure between these finite set of points.
-First, we begin by simply noticing that
+Now, we let $\varphi$ be a spectral point that corresponds to the distance measure between these finite set of points (let us assume that the constant is one for simplicity).
+
+Notice that we trivially get that
+\[
+\varphi(M_k) \le \sum_{C \in \C} \varphi(G_C).
+\]
+We also trivially have that
 \[
 \varphi(M_k) = \varphi\left(\bigotimes_{i=1}^k E_{u_i,v_i}\right) = \prod_{i=1}^k\varphi(E_{u_i, v_i}) = \prod_{i=1}^kq^{\|e_i + e_i\|_2} = q^{2k},
 \]
-where $E_{u_i, v_i}$ is the graph containing only an edge between $u_i$ and $v_i$.
-\iian{I need to add intuition that tensor product corresponds to graph addition}
-On the other hand, we notice that
-\[
-\varphi(G) = \left(\prod_{i=1}^kq^{\|z - e_i\|}\right)\left(\prod_{i=1}^kq^{\|O + e_i\|}\right)m^{\|z - O\|} = q^{k + \sum_{i=1}^k\|z - e_i\|}\cdot m^\|z\|.
-\]
-Thus, our goal is to choose a value of $z$ that will make $\varphi(G)$ ``much'' smaller than $\varphi(M_k)$.
+where $E_{u_i, v_i}$ is the graph containing only an edge between $u_i$ and $v_i$.\ian{Add better notation for this.}
 
-A first intuition might be to set $z$ to minimize the value of $\sum_{i=1}^k\|z - e_i\|$.
-This choice would be to set $z$ to be the midpoint between all $e_i$'s, which would make it located at $(1/k, \ldots, 1/k)$.
-Let us first see what happens at this point.
-Notice that, for $i \in [k]$,
+We will now fix a cut $C \in \C$ and try to study its value at the spectral point.
+First, we see that
 \[
-\|z - e_i\| = \sqrt{z_1^2 + \dots + (z_i - 1)^2 + \dots z_n^2} = \sqrt{\|z\|^2 - 2z_i + 1} \le \frac{1}{2}\|z\|^2 - z_i + 1.
+\varphi(G_C) = \left(\prod_{u \in C}q^{\|z_C - u\|}\right)\left(\prod_{u \notin C}q^{\|O - u\|}\right)m^{\|z_C - O\|} = q^{2k - |C| + \sum_{u \in C}^k\|z_C - u\|}\cdot m^\|z_C\|.
+\]
+
+Now, we need to decide how we will embed $z_C$ into Euclidean space.
+A first intuition might be to set $z_C$ to minimize the value of $\sum_{u \in C}\|z_C - u\|$.
+This choice would be to set $z_C$ to be the midpoint between all the elements of $C$.
+Let us first see what happens at this point.
+Let us write $z_C = (z_1, \ldots, z_k)$.
+First, observe that if $u_i, v_i \in C$ or $u_i, v_i \notin C$, then we have that $z_i = 0$.
+On the other hand, if $u_i \in C$ (or $v_i \in C$), we have that $z_i = 1/|C|$ (or $z_i = -1/|C|$).
+Now, let $\beta$ be the number of edges across the cut $C$ (so $b \le \beta$).
+Then notice that $\|z_C\| = \frac{\sqrt{\beta}}{|C|}$.
+
+Next, let us consider a $u \in C$ such that $-u \notin C$. We write $u = \alpha e_i$ for $\alpha \in \{-1, 1\}$. Then,
+\[
+\|z - u\| = \sqrt{z_1^2 + \dots + (z_i - \alpha)^2 + \dots z_n^2} = \sqrt{\|z\|^2 - 2\alpha \cdot z_i + 1} \le \frac{1}{2}\|z\|^2 - 1/|C| + 1.
+\]
+Now, if we $u_i \in C$ and $v_i \in C$, we have that
+\[
+\|z - u_i\| = \sqrt{z_1^2 + \dots + 1 + \dots + z_k^2} = \sqrt{\|z_C\|^2 + 1} \le 1 + \frac{1}{2}\|z_C\|^2.
 \]
 This means that
 \[
-\sum_{i=1}^k\|z - e_i\| \le k + \frac{k}{2}\|z\|^2 - \sum_{i=1}^kz_i = k + \frac{k}{2}\cdot (1/\sqrt{k})^2 - 1 = k - \frac{1}{2}.
+	\sum_{u \in C}\|z_C - u\| \le |C| + \frac{|C|}{2}\frac{\beta}{|C|^2} - \frac{\beta}{|C|} = |C| - \frac{\beta}{2|C|}.
 \]
 Thus, we conclude that
 \[
-\varphi(G) \le q^{2k - 1/2}\cdot m^{1/\sqrt{k}}.
-\]
-\iian{I guess this does work optimally! I did not think it would initially. Should rewrite from idea that this is the right strat.}
-
-Now, to conclude the proof, we know that $\varphi(M_k) \le \varphi(G)$, so
-\[
-q^{2k} \le q^{2k - 1/2} \cdot m^{1/\sqrt{k}}.
-\]
-Thus,
-\[
-q^{1/2} \le m^{1/\sqrt{k}}.
-\]
-Finally, we conclude that
-\[
-m \ge q^{\frac{1}{2}\sqrt{k}}.
+	\varphi(G_C) \le q^{2k - \beta/2|C|}\cdot m^{\sqrt{\beta}/|C|}.
 \]
 
-\subsection{General Cut Rank}
-\iian{The previous one is not enough. Let us prove the full generality we need.}
-\begin{theorem}
-Suppose we can write
-\[
-M_k = \sum_{i=1}^m P_i \cdot Q_i,
-\]
-where, for each $i$,
-\begin{itemize}
-	\item The set of modes used by $P_i$ and $Q_i$ are disjoint,
-	\item The number of modes used by $P_i$ is between $a$ and $c$,
-	\item The number of $j$ such that $u_j$ and $v_j$ do not both appear in $P_i$ or $Q_i$ is lower bounded by $b$.
-\end{itemize}
-Then, we have that
-\[
-m \ge \frac{q^{a\sqrt{b}/2c}}{4^{ak/\sqrt{b}}}.
-\]
-\end{theorem}
-\iian{This theorem statement sucks and is hard to parse. I should work on trying to make it nicer.}
-\iian{No proof environment for now. Just gonna try to write the high-level overview of the proof.}
-Let $\C$ be the set of all cuts that appear as the set of modes of some $P_i$.
-Notice that $|\C| \le 4^k$.
-We will proceed similar to previous, but we will this time add a mode $z_C$ for each $C \in \C$.
-To recap, we will embed the modes in the plane using the following:
-\begin{itemize}
-	\item For $i \in [k]$, we will embed $u_i$ as $e_i$,
-	\item For $i \in [k]$, we will embed $v_i$ as $-e_i$,
-	\item We will embed $O$ as the origin,
-	\item For each $C \in \C$, we will embed $z_C$ as the mid-point of all $u \in C$.\ian{This actually needs to be scaled in terms of b}
-\end{itemize}
-
-Now, we will create a seperate graph tensor for each $C \in \C$, which we will call $G_C$.
-We define $G_C$ as follows:
-\begin{itemize}
-	\item For each $u \in C$, add an edge between $u$ and $z_C$ with weight $q$,
-	\item For each $n \notin C$, add an edge between $u$ and $O$ with weight $q$,
-	\item Add an edge between $z_C$ and $O$ with weight $m$,
-	\item Do nothing with the other $z_{C'}$ nodes.
-\end{itemize}
-The key observation one should make is that $M_k \le \sum_{C \in \C}G_C$. \ian{This is actually not quite true. It needs to be for each piece rather than the whole sum.}
-
-Now, let $\varphi$ represent the spectral point corresponding to the Euclidean space we defined.
-We begin by considering some $G_C$.
-We should first observe that
-\[
-\varphi(G_C) \le q^{\sum_{u \in C}\|z_C - u\|} \cdot q^{\sum_{u \notin C}\|O - u\|} \cdot m^{\|z_C - O\|}
-\le q^{2k - |C|} \cdot q^{\sum_{u \in C}\|z_C - u\|} \cdot m^{\|z_C\|}.
-\]
-It is a simple calculation to notice that $\|z_C\| = \frac{\sqrt{b}}{|C|}$.
-Consider some $u \in C$ such that $-u \notin C$. we write $u = \alpha \cdot e_i$. Then, observe that
-\[
-\|z_C - u\| = \sqrt{z_1^2 + \dots + \left(\frac{\alpha}{|C|} - \alpha\right)^2 + \dots z_k^2} = \sqrt{\|z_C\|^2 - \frac{2}{|C|} + 1} \le 1 + \frac{1}{2}\|z_C\|^2 - \frac{1}{|C|}.
-\]
-On the other hand, if $u \in C$ and $-u \in C$, then we have that
-\[
-\|z_C - u\| = \sqrt{z_1^2 + \dots + 1 + \dots + z_k^2} = \sqrt{\|z_C\|^2 + 1} \le 1 + \frac{1}{2}\|z_C\|^2.
-\]
-Thus, we can calculate that
-\[
-\sum_{u \in C}\|z_C - u\| \le \frac{|C|}{2} \cdot \frac{b}{|C|^2} + |C| - \frac{b}{|C|} = |C| - \frac{b}{2|C|}.
-\]
-Hence, we know that
+Unfortunately, this bound has a slight problem, which is that it depends on $\beta$, but we only know that $b \le \beta$.
+But this is not good enough to replace $\beta$ with $b$.
+To fix this, we use a simple solution of rescaling the $z_C$ we have selected by $\sqrt{b} / \sqrt{\beta}$.
+One can easily check that this will replace $\beta$ with $b$ in the previous equation.
+Then, we conclude that
 \[
 \varphi(G_C) \le q^{2k - b/2|C|} \cdot m^{\sqrt{b}/|C|} \le q^{2k - b/2c} \cdot m^{\sqrt{b}/a}.
 \]
 
 Now, we can conclude that
 \[
-\varphi(\sum_{C \in \C}G_C) \le 4^k \cdot q^{2k - b/2c} \cdot m^{\sqrt{b}/a}.
+	\sum_{C \in \C}\varphi(G_C) \le N \cdot q^{2k - b/2c} \cdot m^{\sqrt{b}/a}.
 \]
 Now, we know the inequality
 \[
@@ -358,7 +317,7 @@ q^{2k} = \varphi(M_k) \le \varphi(\sum_{C \in \C}G_C) \le ...
 \]
 Thus, we have that
 \[
-m \ge \frac{q^{a\sqrt{b}/2c}}{4^{ak/\sqrt{b}}}.
+m \ge \frac{q^{a\sqrt{b}/2c}}{N^{a/\sqrt{b}}}.
 \]
 
 
@@ -430,6 +389,7 @@ We then conclude that
 \[
 	2^{r^2} \cdot s \cdot r^4 \ge \frac{n^{\sqrt{r/3}/4}}{4^{r^2/3\sqrt{r/3}}}.
 \]
+\iian{Equation is wrong. Needs to be fixed.}
 This gives a superpolynomial lower bound for $s$.
 \end{proof}
 

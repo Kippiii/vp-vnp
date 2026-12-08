@@ -176,7 +176,16 @@ $\varphi : \T \rightarrow \RR_{\ge 0}$ and constant $c$ such that, for every $u,
 Perhaps the most important part of the result is the following that was provided by AI.
 \begin{theorem}[OpenAI, Anthropic?]
 Every Euclidean metric is Strassen.
+In fact, for a Euclidean set of points $S \subseteq \RR^k$, the corresponding constant is known,
+and we will denote it by $c_S$.
 \end{theorem}
+\iian{For now, I do not want to talk about what $c_S$ is. I will merely give a lemma on it.}
+The following is also know from their results.
+\begin{proposition}
+	If $S \subseteq \RR^k$ is a set in the unit ball, then $c_S \ge \frac{1}{2\sqrt{\pi \ln{2k}}}$.
+	\iian{I need to do this computation myself.}
+\end{proposition}
+
 This seems to be the most difficult and most important part of the proof.
 While still interesting, the rest of the proof does not appear to do anything too crazy
 beyond using this theorem.
@@ -206,7 +215,7 @@ This section will focus on proving the following theorem.
 \begin{theorem}
 We have that the $b$-cut rank of $M_k$ is lower bounded by
 \[
-	\frac{q^{a\sqrt{b}/2c}}{N^{a/\sqrt{b}}}.
+\frac{q^{a\sqrt{b}/2c}}{N^{2a\sqrt{\pi \ln{2k}}/\sqrt{b}}}.
 \]
 \end{theorem}
 
@@ -253,7 +262,8 @@ Here is the embedding we will use:
 	\item Embed $O$ at the origin, and
 	\item We will not embed all of the $z_C$'s for now, we will explain how to embed them later.
 \end{itemize}
-Now, we let $\varphi$ be a spectral point that corresponds to the distance measure between these finite set of points (let us assume that the constant is one for simplicity).
+Let $S \subseteq \RR^k$ denote this point set.
+Now, we let $\varphi$ be a spectral point that corresponds to the distance measure between these finite set of points.
 
 Notice that we trivially get that
 \[
@@ -268,7 +278,7 @@ where $E_{u_i, v_i}$ is the graph containing only an edge between $u_i$ and $v_i
 We will now fix a cut $C \in \C$ and try to study its value at the spectral point.
 First, we see that
 \[
-\varphi(G_C) = \left(\prod_{u \in C}q^{\|z_C - u\|}\right)\left(\prod_{u \notin C}q^{\|O - u\|}\right)m^{\|z_C - O\|} = q^{2k - |C| + \sum_{u \in C}^k\|z_C - u\|}\cdot m^\|z_C\|.
+	\varphi(G_C) = \left(\prod_{u \in C}q^{c_S \cdot \|z_C - u\|}\right)\left(\prod_{u \notin C}q^{c_S \cdot \|O - u\|}\right)m^{c_S \cdot \|z_C - O\|} = q^{c_S \cdot (2k - |C| + \sum_{u \in C}^k\|z_C - u\|)}\cdot m^{c_S\|z_C\|}.
 \]
 
 Now, we need to decide how we will embed $z_C$ into Euclidean space.
@@ -295,7 +305,7 @@ This means that
 \]
 Thus, we conclude that
 \[
-	\varphi(G_C) \le q^{2k - \beta/2|C|}\cdot m^{\sqrt{\beta}/|C|}.
+	\varphi(G_C) \le q^{c_S \cdot (2k - \beta/2|C|)}\cdot m^{c_S \cdot \sqrt{\beta}/|C|}.
 \]
 
 Unfortunately, this bound has a slight problem, which is that it depends on $\beta$, but we only know that $b \le \beta$.
@@ -304,12 +314,12 @@ To fix this, we use a simple solution of rescaling the $z_C$ we have selected by
 One can easily check that this will replace $\beta$ with $b$ in the previous equation.
 Then, we conclude that
 \[
-\varphi(G_C) \le q^{2k - b/2|C|} \cdot m^{\sqrt{b}/|C|} \le q^{2k - b/2c} \cdot m^{\sqrt{b}/a}.
+\varphi(G_C) \le q^{c_S \cdot (2k - b/2|C|)} \cdot m^{c_S \cdot \sqrt{b}/|C|} \le q^{c_S \cdot (2k - b/2c)} \cdot m^{c_S \cdot \sqrt{b}/a}.
 \]
 
 Now, we can conclude that
 \[
-	\sum_{C \in \C}\varphi(G_C) \le N \cdot q^{2k - b/2c} \cdot m^{\sqrt{b}/a}.
+	\sum_{C \in \C}\varphi(G_C) \le N \cdot q^{c_S \cdot (2k - b/2)c} \cdot m^{c_S \cdot \sqrt{b}/a}.
 \]
 Now, we know the inequality
 \[
@@ -317,13 +327,14 @@ q^{2k} = \varphi(M_k) \le \varphi(\sum_{C \in \C}G_C) \le ...
 \]
 Thus, we have that
 \[
-m \ge \frac{q^{a\sqrt{b}/2c}}{N^{a/\sqrt{b}}}.
+m \ge \frac{q^{a\sqrt{b}/2c}}{N^{2a\sqrt{\pi \ln{2k}}/\sqrt{b}}}.
 \]
 
 
 \section{Algebraic Complexity}
 
 \section{VP $\subsetneq$ VNP}
+\subsection{VNP Containment}
 \begin{lemma}
 Let $(G_n)$ be a family of weighted graphs whose maximum degree is upper bounded by a constant and whose maximum weight is upper bounded by a polynomial in $n$.
 Then, the polynomial family corresponding to the graph tensors can be computed in VNP.
@@ -352,6 +363,8 @@ We then note that, by our construction, $\deg(G)$ is a constant and $q$ is a pol
 We thus conclude that $G$ is in VNP.
 \end{proof}
 
+\subsection{Decomposition Lemma}
+The main decomposition lemma that we will use for our analysis is the following.
 \begin{lemma}
 Let $T \in \T$ be a tensor of degree $d$ that is compute by a general circuit of size $s$.
 Then we can write $T$ as
@@ -360,11 +373,50 @@ T = \sum_{i = 1}^mP_i \cdot Q_i,
 \]
 where each $P_i, Q_i$ are tensors, each $P_i$ has at least $d/3$ modes and at most $2d/3$ modes, and $m \le O(s \cdot 2^d \cdot d^2)$.
 \end{lemma}
+
+To prove this, we will show a slightly stronger decomposition lemma that will imply the one we want.
+\begin{lemma}
+Let $f$ be a homogeneous polynomial of degree $d$ computed by a homogeneous circuit of size $s$.
+Then, we can write $f$ as
+\[
+f = \sum_{v}P_v \cdot Q_v,
+\]
+where $v$ is summed over a subset of the nodes in the circiut and each $P_v$ is the polynomial computed at vertex $v$ and is such that $d/3 \le \deg(P_i) \le 2d/3$.
+\end{lemma}
 \begin{proof}
-We begin by homogenizing the circuit $T$ so that we get a homogeneous circuit of size $O(s \cdot d^2)$.
-\iian{Write out this proof later}
+We will construct this decomposition recursively, where we will maintain the invariant that $f = \sum_{v}P_v \cdot Q_v$ that satisfies all of the
+hypotheses of the claim, but it may be that some $P_v$ is such that $\deg(P_v) > 2d/3$.
+We begin with simply the decomposition $f = P_o \cdot 1$, where $o$ is the output node of the circuit.
+Now, we assume that we have a decomposition and a $P_v$ such that $\deg(P_v) > 2d/3$, and if there are many, pick the one with the shortest path to the output node.
+
+If $v$ is an addition node such that $v = v_1 + v_2$, then we replace $P_v \cdot Q_v$ with $P_{v_1} \cdot Q_v + P_{v_2} \cdot Q_v$.
+If $v$ is a multiplication node such that $v = v_1 \times v_2$, where we will assume that $\deg(P_{v_1}) \ge \deg(P_{v_2)}$,
+then we replace $P_v \cdot Q_v$ with $P_{v_1} \cdot (P_{v_2} \cdot Q_v)$, where we make the crutial observation that $\deg(P_{v_1}) \ge d/3$
+as $\deg(P_v) > 2d/3$.
+We continue this process until all the $v$ we sum over are such that $\deg(P_v) \le 2d/3$.
+Observe that this process terminates, as the circuit contains no cycles.
+Thus, we get the desired decomposition.
 \end{proof}
 
+We are now ready to proof the main result of this section.
+\begin{proof}
+We begin by homogenizing the circuit $T$ so that we get a homogeneous circuit of size $O(s \cdot d^2)$.
+Then, we rewrite $f$ as
+\[
+f = \sum_{v}P_v \cdot Q_v
+\]
+as given by our previous lemma.
+Because $f$ is a tensor, we can replace each $P_v$ and $Q_v$ by its set-multilinear parts.
+Thus, we can write each $P_v$ by
+\[
+	P_v = \sum_{i = d/3}^{2d/3}\sum_{S \in {[d] \choose i}}P_{v, S},
+\]
+where $P_{v, S}$ only depends on the modes corresponding to the set $S$.
+We do the same thing for each $Q_v$.
+Thus, this gives us the desired decomposition.
+\end{proof}
+
+\subsection{VP Lower Bound}
 \begin{lemma}
 Let $G_r$ be an $r \times r$ grid and and consider some red/blue coloring of the vertices such that the number of red vertices is between $r^2/3$ and $2r^2/3$.
 Then, there are at least $r/3$ edges that touch both a red vertex and a blue vertex.
@@ -380,14 +432,14 @@ Hence, every column contains a blue vertex and a red vertex, meaning that there 
 
 \begin{theorem}
 	Let $G_n$ be the graph tensor corresponding to an $r \times r$ grid with edges labelled with $n$, where $r = (\lg{n})^{1/10}$.
-Then, we have that $G_r$ is in VNP but not in VP.
+Then, we have that $G_n$ is in VNP but not in VP.
 \end{theorem}
 \begin{proof}
 \iian{The proof here is mostly just following the other lemmas. I do not yet feel like writing it}
 
 We then conclude that
 \[
-	2^{r^2} \cdot s \cdot r^4 \ge \frac{n^{\sqrt{r/3}/4}}{4^{r^2/3\sqrt{r/3}}}.
+2^{r^2} \cdot s \cdot r^4 \ge \frac{n^{\sqrt{r/3}/4}}{4^{2r^2\sqrt{\pi \lg{4r^2}}/3\sqrt{r}}}.
 \]
 \iian{Equation is wrong. Needs to be fixed.}
 This gives a superpolynomial lower bound for $s$.

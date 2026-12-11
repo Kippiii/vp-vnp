@@ -25,6 +25,8 @@
 
 % For theorems
 \usepackage{amsthm}
+\usepackage{hyperref}
+\usepackage{cleveref}
 
 % Adding colors!
 \usepackage{color}
@@ -75,7 +77,7 @@ We attempt to create an exposition of this result.
 \section{Introduction}
 
 \section{Graph Tensors and Spectral Points}
-We will let $\FF$ be some field. \ian{Maybe later we will need to restrict it?}
+We will let $\FF$ be some field.
 We will refer to the space of tensors by $\T \coloneq (\FF^N)^{\otimes k}$, where
 we will view $N$ as some very large number.
 We will sometimes lazily refer to a tensor $T \in \T$ in the computer scientist way
@@ -153,7 +155,16 @@ We say a function $\varphi : \FF^{d_1} \otimes \dots \otimes \FF^{d_k} \rightarr
 	\item $\varphi(0) = 0$ and $\varphi(1) = 1$.
 \end{itemize}
 \end{definition}
-\iian{It would be good to go through flattening rank as an example}
+
+\begin{example}
+One of the most common spectral points in the literature is flattening rank.
+Consider a tensor $T \in \T$ defined over the modes in $[k]$.
+To define flattening rank, we partition $[k]$ into $[k] = S_1 \sqcup S_2$.
+Then, given a tensor $T$, we define the matrix $M_T$ to have its rows defined by tuples of indices over
+the modes in $S_1$ and the columns to be defined by the same for $S_2$.
+We then define $\varphi$ so that $\varphi(T) = \rank(M_T)$.
+It is a simple exercise to show that this is a spectral point.
+\end{example}
 
 One of the key points in the new results is to view spectral points also as distance metrics.
 \begin{definition}
@@ -172,16 +183,25 @@ $\varphi : \T \rightarrow \RR_{\ge 0}$ and constant $c$ such that, for every $u,
 \]
 \ian{I am cheating with what $q$ is right now. I should be careful with tensor dimensions.}
 \end{definition}
+\begin{example}
+One should observe that flattening rank is Strassen.
+Assuming we partitioned the modes into $[k] = S_1 \sqcup S_2$, we embed the modes into $\RR$ by embedding
+all nodes in $S_1$ to the origin and all nodes in $S_2$ to the point $1$.
+Consider some $E_{uv}$ for $u, v \in [k]$.
+If $u, v$ are in the same set, then we have that $\|u - v\| = 0$.
+Otherwise, we have that $\|u - v\| = 1$.
+One can easily check that this corresponds to flattening rank.
+\end{example}
 
 Perhaps the most important part of the result is the following that was provided by AI.
-\begin{theorem}[OpenAI, Anthropic?]
+\begin{theorem}[OpenAI, Anthropic?]\label{thm:ai_slop}
 Every Euclidean metric is Strassen.
 In fact, for a Euclidean set of points $S \subseteq \RR^k$, the corresponding constant is known,
 and we will denote it by $c_S$.
 \end{theorem}
 \iian{For now, I do not want to talk about what $c_S$ is. I will merely give a lemma on it.}
 The following is also know from their results.
-\begin{proposition}
+\begin{proposition}\label{prop:const_bound}
 	If $S \subseteq \RR^k$ is a set in the unit ball, then $c_S \ge \frac{1}{2\sqrt{\pi \ln{2k}}}$.
 	\iian{I need to do this computation myself.}
 \end{proposition}
@@ -200,6 +220,105 @@ We name the vertices on one side of the matching $u_1, \ldots, u_k$ and the vert
 the matching $v_1, \ldots, v_k$.
 Notice that the corresponding graph tensor is the product of inner product polynomials.
 
+\subsection{An Interesting Toy Example}
+\iian{This section is based on the lecture by Srikanth}
+In this section, we will focus on the matching of two edges $M_2$.
+\iian{Add picture of matching}
+
+We will study the problem that we will call \emph{cut-rank}.
+\begin{definition}
+We define the objects that have cut-rank one to be those that can be written as $P \otimes Q$ where either,
+\begin{itemize}
+	\item $P$ depends only on the modes $u_1$ and $u_2$ and $Q$ only depends on the modes $v_1$ and $v_2$, or
+	\item $P$ depends only on the modes $u_1$ and $v_2$ and $Q$ only depends on the modes $v_1$ and $u_2$.
+\end{itemize}
+Then, we define the cut-rank of $M_2$, which we will write as $\rank{M_2}$ as the minimum number of cut-rank-one
+tensors that sum to $M_2$.
+\end{definition}
+Then, the focus of this section will be to prove the following theorem:
+\begin{theorem}
+We have that $\rank{M_2} \ge n^{\sqrt{2} - o(1)}$.
+\end{theorem}
+
+Before we go about proving this theorem, we note that it has already been shown to have a concequence of giving
+exponential non-commutative circuit lower bounds.
+\begin{theorem}[HWY11]
+If $\rank{M_2} \ge n^{1 + \epsilon}$ for a constant $\epsilon > 0$, then there are exponential non-commutative
+circuit lower bounds.
+\end{theorem}
+
+Now, we will prove the main theorem of the section.
+\begin{proof}
+We begin by writing
+\[
+M_2 = T_1 + T_2,
+\]
+where we say $T_1 = \sum_{i=1}^{m_1} P_i \otimes Q_i$, where $P_i, Q_i$ satisfy the first of the properties above
+and $T_2 = \sum_{i=1}^{m_2} P_i' \otimes Q_i'$, where $P_i', Q_i'$ satisfy the second of the properties above.
+Notice that $\rank{M_2} \coloneq m \le m_1 + m_2$.
+
+We will begin by studying $T_1$ to try to lower-bound $m_1$.
+To begin with, we will design a new graph $G_1$, which can be used to simulate $T_1$.
+We will describe the construction of the graph here:
+\begin{itemize}
+	\item We introduce two new vertices (or modes) $z_1$ and $O$,
+	\item We add an edge between $z_1$ and $u_1$ and an edge between $z_1$ and $u_2$, each with weight $q$,
+	\item We add an edge between $O$ and $v_1$ and an edge between $O$ and $v_2$, each with weight $q$,
+	\item We add an edge between $z_1$ and $O$ with weight $m_1$.
+\end{itemize}
+We then observe that $T_1 \le G_1$.
+\iian{Add a picture of this graph}
+\iian{I think an exposition into the intuition behind this graph selection would be useful}
+We do a similar construction to create $G_2$ using the extra vertices $z_2$ and $O$ such that $T_2 \le G_2$.
+
+We will now study the complexity of $G_1$.
+We will do this by choosing a complexity measure (a spectral point), which will be derived from a Euclidean distance
+measure using \Cref{thm:ai_slop}.
+We encode the set of modes into $\RR^2$ in the following way:
+\begin{itemize}
+	\item We encode $u_1$ to $(1, 0)$ and $v_1$ to $(-1, 0)$,
+	\item We encode $u_2$ to $(0, 1)$ and $v_2$ to $(0, -1)$,
+	\item We encode $O$ at $(0, 0)$,
+	\item We encode $z_1$ as the midpoint between $u_1$ and $u_2$ scalled by some $\lambda$, i.e., $(\lambda/2, \lambda/2)$,
+	\item We similarly encode $z_2$ as $(\lambda/2, -\lambda/2)$.
+\end{itemize}
+We then let $\varphi$ by the corresponding spectral point with constant $c$.
+\iian{Include picture of encoding}
+
+We first observe that
+\[
+	\varphi(M_2) = q^{c \cdot (\|u_1 - v_1\|_2 + \|u_2 - v_2\|_2)} = q^{4c}.
+\]
+Now, we will focus on $T_1$.
+First, we see that
+\[
+\|z_1\|_2 = \sqrt{\left(\frac{\lambda}{2}\right)^2 + \left(\frac{\lambda}{2}\right)^2} = \sqrt{\frac{\lambda^2}{2}} = \frac{\lambda}{\sqrt{2}}.
+\]
+Next, we see that
+\[
+\|z_1 - u_1\|_2 = \sqrt{\left(\frac{\lambda}{2} - 1\right)^2 + \frac{\lambda^2}{4}} = \sqrt{\frac{\lambda^2}{2} - \lambda + 1}
+\le 1 + \frac{\lambda^2}{4} - \frac{\lambda}{2}.
+\]
+Similarly, we conclude that $\|z_1 - u_2\|_2 \le 1 + \frac{\lambda^2}{4} - \frac{\lambda}{2}$.
+Thus, we conclude that
+\[
+\varphi(G_1) = q^{c \cdot (\|z_1 - u_1\|_2 + \|z_1 - u_2\|_2 + \|O - v_1\|_2 + \|O - v_2\|_2)} \cdot m_1^{c \cdot \|z_1 - O\|_2}
+\le q^{c \cdot (4 + \lambda^2/2 - \lambda)} \cdot m^{\lambda/\sqrt{2}}.
+\]
+We similarly get the same upper bound for $\varphi(G_2)$.
+Thus, we have that
+\[
+q^{4c} = \varphi(M_2) = \varphi(T_1 + T_2) \le \varphi(T_1) + \varphi(T_2) \le \varphi(G_1) + \varphi(G_2)
+\le q^{c \cdot (4 + \lambda^2/2 - \lambda)} \cdot m^{\lambda/\sqrt{2}}.
+\]
+
+Putting this all together, we conclude that
+\[
+m \ge \frac{q^{\sqrt{2} - \lambda/\sqrt{2}}}{2^{\sqrt{2}/\lambda}} \ge n^{\sqrt{2} - o(1)}.
+\]
+\end{proof}
+
+\subsection{Full-Strength Example}
 In this section, we will focus on lower bounding a seemingly very contribed rank measure for the matching tensor.
 This rank measure will be largely based on cuts of our matching, which means partitions of the vertices into two sets.
 Specifically, we will study what we will refer to as $b$-cuts, which are cuts, where there are at least $b$ edges
@@ -212,14 +331,13 @@ Thus, we define the rank (let use call this \emph{$b$-cut rank}\ian{Better name?
 we can represent the tensor by the sum of $m$ of these rank one tensors.
 
 This section will focus on proving the following theorem.
-\begin{theorem}
+\begin{theorem}\label{thm:matching_rank_bound}
 We have that the $b$-cut rank of $M_k$ is lower bounded by
 \[
 \frac{q^{a\sqrt{b}/2c}}{N^{2a\sqrt{\pi \ln{2k}}/\sqrt{b}}}.
 \]
 \end{theorem}
-
-\iian{No proof environment for now. Let us just write down the idea of the proof.}
+\begin{proof}
 Let us begin by defining $\C$ to be the set of all cuts that satisfy the criteria given above.
 Let $m$ be the $b$-cut rank of $M_k$.
 Let us first decompose $M_k$ into
@@ -319,7 +437,7 @@ Then, we conclude that
 
 Now, we can conclude that
 \[
-	\sum_{C \in \C}\varphi(G_C) \le N \cdot q^{c_S \cdot (2k - b/2)c} \cdot m^{c_S \cdot \sqrt{b}/a}.
+	\sum_{C \in \C}\varphi(G_C) \le N \cdot q^{c_S \cdot (2k - b/2c)} \cdot m^{c_S \cdot \sqrt{b}/a}.
 \]
 Now, we know the inequality
 \[
@@ -329,13 +447,23 @@ Thus, we have that
 \[
 m \ge \frac{q^{a\sqrt{b}/2c}}{N^{2a\sqrt{\pi \ln{2k}}/\sqrt{b}}}.
 \]
+\end{proof}
 
 
 \section{Algebraic Complexity}
 
 \section{VP $\subsetneq$ VNP}
+In this section, we will focus on showing that VP $\ne$ VNP.
+To do this, we will use the graph tensor for some $r \times r$ grid with edges labelled with $q$.
+For the lower bound, we will set $q$ to be around $n$ and $r$ to be a small power of $\lg{n}$.
+
+To prove this, we will first show that graph tensors made from graphs of low degree are in VNP.
+Then, we will prove a decomposition lemma for general circuits that allows one to transform a general circuit to the
+rank problem presented previously.
+Then, we will use the lower bound on this rank problem to prove a lower bound on the circuit complexity.
 \subsection{VNP Containment}
-\begin{lemma}
+We begin by showing that graph tensors of constant-degree graphs are in VNP.
+\begin{lemma}\label{lem:vnp_containment}
 Let $(G_n)$ be a family of weighted graphs whose maximum degree is upper bounded by a constant and whose maximum weight is upper bounded by a polynomial in $n$.
 Then, the polynomial family corresponding to the graph tensors can be computed in VNP.
 \end{lemma}
@@ -365,7 +493,7 @@ We thus conclude that $G$ is in VNP.
 
 \subsection{Decomposition Lemma}
 The main decomposition lemma that we will use for our analysis is the following.
-\begin{lemma}
+\begin{lemma}\label{lem:decomposition_vp}
 Let $T \in \T$ be a tensor of degree $d$ that is compute by a general circuit of size $s$.
 Then we can write $T$ as
 \[
@@ -417,7 +545,7 @@ Thus, this gives us the desired decomposition.
 \end{proof}
 
 \subsection{VP Lower Bound}
-\begin{lemma}
+\begin{lemma}\label{lem:grid_boundary}
 Let $G_r$ be an $r \times r$ grid and and consider some red/blue coloring of the vertices such that the number of red vertices is between $r^2/3$ and $2r^2/3$.
 Then, there are at least $r/3$ edges that touch both a red vertex and a blue vertex.
 \end{lemma}
@@ -435,13 +563,41 @@ Hence, every column contains a blue vertex and a red vertex, meaning that there 
 Then, we have that $G_n$ is in VNP but not in VP.
 \end{theorem}
 \begin{proof}
-\iian{The proof here is mostly just following the other lemmas. I do not yet feel like writing it}
+By applying \Cref{lem:vnp_containment}, we say that the sequence $(G_n)$ of graph tensors is in VNP.
+Consider a circuit of size $s$ that computed $G_n$.
+We apply \Cref{lem:decomposition_vp} to conclude that we can write $G_n$ as
+\[
+	G_n = \sum_{i = 1}^mP_i \cdot Q_i,
+\]
+Where $P_i$ and $Q_i$ are tensors, $P_i$ only depends on between $r^2/3$ and $2r^2/3$ modes, and $m = O(s \cdot r^4 \cdot 2^{r^2})$.
+
+Now, consider $M_k$ to be the graph tensor corresponding to a matching with $k$ edges with edges labelled by $q$.
+We will set $k$ to be the number of edges in $G_n$, so $k = 2r^2 - 2r$.
+We will now show the $b$-cut rank (we will define $b$ in a moment) is upper bounded by $m$.
+This is because there is a natural surjection from the modes in $M_k$ to the modes in $G_n$ that induces a bijection between the
+edges.
+I.e., we write $\psi$ to be this natural surjection that maps modes in $M_k$ to modes in $G_n$ such that $G_n$ has an edge
+between $\psi(u_i)$ and $\psi(v_i)$ for every $i$ and for $i \ne j$, the edge between $\psi(u_i)$ and $\psi(v_i)$ is
+distinct from $\psi(u_j)$ and $\psi(v_j)$.
+Given a mode $u$ of $G_n$ with neighboring vertices $w_1, \ldots, w_\delta$, consider the corresponding variable $x^{(u)}_{g}$, where
+$g$ is a map that maps each edge $\{u, w_i\}$ to a number in $[q]$.
+Let $u_1', \ldots, u_\delta'$ and $w_1, \ldots, w_\delta$ be modes in $M_k$ such that $\psi(u_i') = u$, $\psi(w_i') = w_i$, and
+$\{u_i', w_i'\}$ is an edge in $M_k$.
+Then, we replace the variable $x^{(u)}_{g}$ with $\prod_{i=1}^\delta y^{(u_i')}_{g(u, w_i)}$, where we say $y^{(u_i')}$ corresponds
+to the variable set of the mode $u_i'$ in $M_k$.
+One can easily check that this transformation converts $G_n$ to $M_k$.
+\iian{I think this transformation might be too obvious that the details are unnecessary}
+
+Next, we can define our set of cuts $\C$ to be all $C$ such that $C$ respects some $P_i$ and $Q_i$ split.
+Thus, we observe that each $C$ in $\C$ is such that $r^2/3 \le |C| \le 2r^2/3$.
+We further apply \Cref{lem:grid_boundary} to conclude that the number of edges $M_k$ where one vertex is in $C$ and the other is not is
+lower-bounded by $r/3$.
+Further notice that $|\C| \le 2^{r^2}$ (the total number of partitions of the vertices.
 
 We then conclude that
 \[
-2^{r^2} \cdot s \cdot r^4 \ge \frac{n^{\sqrt{r/3}/4}}{4^{2r^2\sqrt{\pi \lg{4r^2}}/3\sqrt{r}}}.
+	2^{r^2} \cdot s \cdot r^4 \ge \frac{n^{\sqrt{r/3}/4}}{4^{r^4\sqrt{\pi \lg{2r^2-2r}}/3\sqrt{r/3}}} \ge n^{\operatorname{polylog}(n)}.
 \]
-\iian{Equation is wrong. Needs to be fixed.}
 This gives a superpolynomial lower bound for $s$.
 \end{proof}
 

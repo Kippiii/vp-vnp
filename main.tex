@@ -319,26 +319,27 @@ m \ge \frac{q^{\sqrt{2} - \lambda/\sqrt{2}}}{2^{\sqrt{2}/\lambda}} \ge n^{\sqrt{
 \end{proof}
 
 \subsection{Full-Strength Example}
-In this section, we will focus on lower bounding a seemingly very contribed rank measure for the matching tensor.
-This rank measure will be largely based on cuts of our matching, which means partitions of the vertices into two sets.
-Specifically, we will study what we will refer to as $b$-cuts, which are cuts, where there are at least $b$ edges
-across the cut.
-Further, we will study cuts only of certain sizes, so we assume that one side of the cut has size between $\ell$ and $r$.
-In fact, we will often use $N$ to denote the number of possible cuts that will be considered.
-Now, given a valid cut, the rank-one objects defined by our rank measure are given by $P_i \cdot Q_i$, where $P_i$ is a
-tensor defined over the modes of one side of the cut and $Q_i$ is a tensor defined by the other modes.
-Thus, we define the rank (let use call this \emph{$b$-cut rank}\ian{Better name?}) to be the smallest $m$ such that
-we can represent the tensor by the sum of $m$ of these rank one tensors.
+We will now generalize the previous results to case of a general $k$-matching $M_k$.
+In order to generalize the idea of cut-rank, we will define it using a set of cuts $\C$.
+\begin{definition}
+Consider a set of cuts $\C$, such that each $C \in \C$ is such that $C \subseteq \{u_1, v_1, \ldots, u_k, v_k\}$.
+First, given a cut $C$, we define the \emph{cut-rank in terms of $C$} so that the rank-one objects are those that can be written as
+$P \otimes Q$ such that $P$ only depends on the modes in $C$ and $Q$ depends only on the modes outside of $C$.
+Then, we can define the \emph{cut-rank in terms of $\C$} (which we will denote $\rank_\C$) to be such that the rank-one objects are
+those that are rank-one over some $C \in \C$.
+\end{definition}
 
 This section will focus on proving the following theorem.
 \begin{theorem}\label{thm:matching_rank_bound}
-We have that the $b$-cut rank of $M_k$ is lower bounded by
+Let $\C$ be a set of cuts such that, for each $C \in \C$, the number of $i \in [k]$ such that $|\{u_i, v_i\} \cap C| = 1$ is lower-bounded
+by $b$.
+Further, we suppose that $|\C|$ is not too large, i.e., we have that $q \ge |\C|^{4k\sqrt{\pi \ln2k}/\sqrt{b}}$.
+Then, we have that
 \[
-\frac{q^{a\sqrt{b}/2c}}{N^{2a\sqrt{\pi \ln{2k}}/\sqrt{b}}}.
+\rank_\C(M_k) \ge q^{\sqrt{b}/2}.
 \]
 \end{theorem}
 \begin{proof}
-Let us begin by defining $\C$ to be the set of all cuts that satisfy the criteria given above.
 Let $m$ be the $b$-cut rank of $M_k$.
 Let us first decompose $M_k$ into
 \[
@@ -350,18 +351,9 @@ T_C = \sum_{i=1}^m P_{C,i} \cdot Q_{C, i},
 \]
 where each $P_{C, i}, Q_{C, i}$ respects the given cut $C$.
 
-To begin with, we will convert each $T_C$ into a ''harder`` graph tensor in the natural way.
-Recall from \ian{ref} that any arbitrary tensor can be simulated by introducing an extra vertex and turning it into a star.
-Thus, it seems natural to write simulate each $P_{C, i}$ and $Q_{C, i}$ as stars.
-To do this, we introduce two vertices (or modes), which we will refer to as $z_C$ and $O$ (note here that there will be one $O$
-for every cut but each cut gets a different $z$.
-Now, we could naturally try to simulate this products by creating a star rooted at $z_C$ connected to every vertex in $C$ and another
-star rooted at $O$ connected to every vertex not in $C$.
-This would be enough to simulate one product $P_{C, i} \cdot Q_{C, i}$.
-Of course, we would like to simulate every product simultaneously.
-To do this, we introduce the clever trick of adding an edge between $O$ and $z_C$ with weight $m$.
-
-To be rigorous, we design the graph $G_C$ by:
+In this proof, we will generalize the techniques of the toy example.
+Similar to the previous part, we will convert each $T_C$ into two stars with their centers connected.
+Rigorously, we introduce the new modes $z_C$ and $O$ and design the graph $G_C$ by:
 \begin{itemize}
 	\item For every $u \in C$, add an edge between $z_C$ and $u$ with weight $q$,
 	\item For every $u \notin C$, add an edge between $O$ and $u$ with weight $q$, and
@@ -370,18 +362,17 @@ To be rigorous, we design the graph $G_C$ by:
 We should observe that $T_C \le G_C$.
 \iian{Skipping showing this for now}
 
-We would now like to get a spectral point that we will use to get our lower bound.
-To get such a spectral point, we will need to embed all of our modes into Euclidean space.
+To obtain the spectral point that we will use for the lower bound, we will generalize the previous embedding into Euclidean space.
 We will embed it into $\RR^k$ space.
 Here is the embedding we will use:
 \begin{itemize}
 	\item For every $i \in [k]$, embed $u_i$ as $e_i$ (the vector all zero except being one at position $i$),
 	\item For every $i \in [k]$, embed $v_i$ as $-e_i$,
 	\item Embed $O$ at the origin, and
-	\item We will not embed all of the $z_C$'s for now, we will explain how to embed them later.
+	\item For every $C \in \C$, we will embed $z_C$ at the point $\frac{\lambda_C}{|C|}\sum_{u \in C}u$.
 \end{itemize}
 Let $S \subseteq \RR^k$ denote this point set.
-Now, we let $\varphi$ be a spectral point that corresponds to the distance measure between these finite set of points.
+Now, we let $\varphi$ be a spectral point that corresponds to the distance measure between these finite set of points with constant $c_S$.
 
 Notice that we trivially get that
 \[
@@ -389,64 +380,67 @@ Notice that we trivially get that
 \]
 We also trivially have that
 \[
-\varphi(M_k) = \varphi\left(\bigotimes_{i=1}^k E_{u_i,v_i}\right) = \prod_{i=1}^k\varphi(E_{u_i, v_i}) = \prod_{i=1}^kq^{\|e_i + e_i\|_2} = q^{2k},
+\varphi(M_k) = \prod_{i=1}^kq^{c_S \cdot \|e_i + e_i\|_2} = q^{c_S \cdot 2k}.
 \]
-where $E_{u_i, v_i}$ is the graph containing only an edge between $u_i$ and $v_i$.\ian{Add better notation for this.}
 
 We will now fix a cut $C \in \C$ and try to study its value at the spectral point.
 First, we see that
 \[
-	\varphi(G_C) = \left(\prod_{u \in C}q^{c_S \cdot \|z_C - u\|}\right)\left(\prod_{u \notin C}q^{c_S \cdot \|O - u\|}\right)m^{c_S \cdot \|z_C - O\|} = q^{c_S \cdot (2k - |C| + \sum_{u \in C}^k\|z_C - u\|)}\cdot m^{c_S\|z_C\|}.
+\varphi(G_C) = \left(\prod_{u \in C}q^{c_S \cdot \|z_C - u\|_2}\right)\left(\prod_{u \notin C}q^{c_S \cdot \|O - u\|_2}\right)
+m^{c_S \cdot \|z_C - O\|_2} = q^{c_S \cdot (2k - |C| + \sum_{u \in C}\|z_C - u\|_2)}\cdot m^{c_S\|z_C\|_2}.
 \]
 
-Now, we need to decide how we will embed $z_C$ into Euclidean space.
-A first intuition might be to set $z_C$ to minimize the value of $\sum_{u \in C}\|z_C - u\|$.
-This choice would be to set $z_C$ to be the midpoint between all the elements of $C$.
-Let us first see what happens at this point.
-Let us write $z_C = (z_1, \ldots, z_k)$.
-First, observe that if $u_i, v_i \in C$ or $u_i, v_i \notin C$, then we have that $z_i = 0$.
-On the other hand, if $u_i \in C$ (or $v_i \in C$), we have that $z_i = 1/|C|$ (or $z_i = -1/|C|$).
-Now, let $\beta$ be the number of edges across the cut $C$ (so $b \le \beta$).
-Then notice that $\|z_C\| = \frac{\sqrt{\beta}}{|C|}$.
-
-Next, let us consider a $u \in C$ such that $-u \notin C$. We write $u = \alpha e_i$ for $\alpha \in \{-1, 1\}$. Then,
+We begin by noticing that, writing $z_C = (z_1, \ldots, z_k)$,
 \[
-\|z - u\| = \sqrt{z_1^2 + \dots + (z_i - \alpha)^2 + \dots z_n^2} = \sqrt{\|z\|^2 - 2\alpha \cdot z_i + 1} \le \frac{1}{2}\|z\|^2 - 1/|C| + 1.
+z_i = \begin{cases}
+	\lambda_C/|C| & u_i \in C,\ v_i \notin C\\
+	-\lambda_C/|C| & u_i \notin C,\ v_i \in C\\
+	0 & \text{otherwise}.
+\end{cases}
 \]
-Now, if we $u_i \in C$ and $v_i \in C$, we have that
+Using this, we have that, if $u_i \in C$ and $v_i \notin C$,
 \[
-\|z - u_i\| = \sqrt{z_1^2 + \dots + 1 + \dots + z_k^2} = \sqrt{\|z_C\|^2 + 1} \le 1 + \frac{1}{2}\|z_C\|^2.
+\|z_C - u_i\|_2 = \sqrt{z_1^2 + \dots + (z_i - 1)^2 + \dots z_k^2} = \sqrt{\|z_C\|_2^2 - 2\frac{\lambda_C}{|C|} + 1}
+\le 1 + \frac{1}{2}\|z_C\|_2^2 - \frac{\lambda_C}{|C|}.
 \]
-This means that
+We get a similar bound if $u_i \notin C$ and $v_i \in C$.
+Then, if both $u_i, v_i \in C$, then
 \[
-	\sum_{u \in C}\|z_C - u\| \le |C| + \frac{|C|}{2}\frac{\beta}{|C|^2} - \frac{\beta}{|C|} = |C| - \frac{\beta}{2|C|}.
-\]
-Thus, we conclude that
-\[
-	\varphi(G_C) \le q^{c_S \cdot (2k - \beta/2|C|)}\cdot m^{c_S \cdot \sqrt{\beta}/|C|}.
+\|z_C - u_i\|_2 = \|z_C - v_i\|_2 = \sqrt{\|z_C\|_2^2 + 1} \le 1 + \frac{1}{2}\|z_C\|_2^2.
 \]
 
-Unfortunately, this bound has a slight problem, which is that it depends on $\beta$, but we only know that $b \le \beta$.
-But this is not good enough to replace $\beta$ with $b$.
-To fix this, we use a simple solution of rescaling the $z_C$ we have selected by $\sqrt{b} / \sqrt{\beta}$.
-One can easily check that this will replace $\beta$ with $b$ in the previous equation.
-Then, we conclude that
+Let $\beta_C$ be the number of edges that are across the cut $C$.
+Then, we have that
 \[
-\varphi(G_C) \le q^{c_S \cdot (2k - b/2|C|)} \cdot m^{c_S \cdot \sqrt{b}/|C|} \le q^{c_S \cdot (2k - b/2c)} \cdot m^{c_S \cdot \sqrt{b}/a}.
+	\|z_C\|_2 = \frac{\lambda_C\sqrt{\beta_C}}{|C|}
+\]
+Then, we have that
+\[
+\sum_{u \in C}\|z_C - u\|_2 \le |C| + \frac{\lambda_C^2\beta_C}{2|C|} - \frac{\lambda_C\beta_C}{|C|}.
+\]
+Then, we have that
+\[
+\varphi(G_C) \le q^{c_S \cdot (2k + \lambda_C^2\beta_C/2|C| - \lambda_C\beta_C/|C|)} \cdot m^{c_S\lambda_C\sqrt{\beta_C}/|C|}.
 \]
 
-Now, we can conclude that
+We now introduce a new constant $\alpha$ and set $\lambda_C = \alpha \cdot \frac{|C|}{2k} \cdot \sqrt{\frac{b}{\beta_C}}$.
+Then, we get that
 \[
-	\sum_{C \in \C}\varphi(G_C) \le N \cdot q^{c_S \cdot (2k - b/2c)} \cdot m^{c_S \cdot \sqrt{b}/a}.
+\varphi(G_C) \le q^{c_S \cdot (2k - \alpha^2 b |C| / 2(2k)^2 - \alpha \sqrt{b\beta_C}/2k} \cdot m^{c_S \alpha \sqrt{b} / 2k}
+\le q^{c_S(2k + \alpha^2 b / 4k - \alpha b / 2k} \cdot m^{c_S \alpha \sqrt{b}/2k}.
 \]
-Now, we know the inequality
+Now, our upper bound does not depend on $C$.
+Thus, we can say that
 \[
-q^{2k} = \varphi(M_k) \le \varphi(\sum_{C \in \C}G_C) \le ...
+q^{c_S \cdot 2k} = \varphi(M_k) \le \sum_{C \in \C}\varphi(G_C) \le |\C| \cdot q^{c_S(2k + \alpha^2 b / 4k - \alpha b / 2k}
+\cdot m^{c_S \alpha \sqrt{b} / 2k}.
 \]
-Thus, we have that
+This gives the lower bound of
 \[
-m \ge \frac{q^{a\sqrt{b}/2c}}{N^{2a\sqrt{\pi \ln{2k}}/\sqrt{b}}}.
+m \ge \frac{q^{\sqrt{b} - \alpha\sqrt{b}/2}}{|\C|^{2k/c_S\alpha\sqrt{b}}}.
 \]
+The final lower bound then comes from plugging in the bound from the hypothesis.
+\iian{Double-check this computation.}
 \end{proof}
 
 
@@ -492,6 +486,7 @@ We thus conclude that $G$ is in VNP.
 \end{proof}
 
 \subsection{Decomposition Lemma}
+\iian{Apparently, we can convert to a set-multilinear circuit instead of homogeneous. I should try this.}
 The main decomposition lemma that we will use for our analysis is the following.
 \begin{lemma}\label{lem:decomposition_vp}
 Let $T \in \T$ be a tensor of degree $d$ that is compute by a general circuit of size $s$.
@@ -599,6 +594,7 @@ We then conclude that
 	2^{r^2} \cdot s \cdot r^4 \ge \frac{n^{\sqrt{r/3}/4}}{4^{r^4\sqrt{\pi \lg{2r^2-2r}}/3\sqrt{r/3}}} \ge n^{\operatorname{polylog}(n)}.
 \]
 This gives a superpolynomial lower bound for $s$.
+\iian{I should fix bound to go with my new lower bound strategy.}
 \end{proof}
 
 \section{VBP $\subsetneq$ VP}
